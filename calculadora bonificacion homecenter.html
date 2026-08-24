@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Bonificación · HomeCenter</title>
+<style>
+  :root{
+    --navy:#12213d;
+    --navy-2:#1c3459;
+    --gold:#c99a3c;
+    --gold-light:#e8c982;
+    --paper:#f6f4ee;
+    --ink:#1a1a1a;
+    --muted:#6b6b6b;
+    --line:#d8d3c4;
+    --good:#2f6d4f;
+    --bad:#a13d3d;
+    --font-display: 'Georgia', 'Iowan Old Style', serif;
+    --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--font-body);
+    padding:0 0 60px;
+  }
+  header{
+    background:linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+    color:#fff;
+    padding:32px 20px 28px;
+    position:relative;
+    overflow:hidden;
+  }
+  header::after{
+    content:"";
+    position:absolute;
+    right:-40px; top:-40px;
+    width:180px; height:180px;
+    border-radius:50%;
+    background:radial-gradient(circle, rgba(201,154,60,0.35), transparent 70%);
+  }
+  .eyebrow{
+    text-transform:uppercase;
+    letter-spacing:.14em;
+    font-size:11px;
+    color:var(--gold-light);
+    font-weight:600;
+  }
+  h1{
+    font-family:var(--font-display);
+    font-size:26px;
+    margin:6px 0 4px;
+    font-weight:700;
+  }
+  .sub{
+    font-size:13.5px;
+    color:#c7cfe0;
+    max-width:520px;
+    line-height:1.45;
+  }
+
+  main{max-width:640px; margin:0 auto; padding:0 16px;}
+
+  section{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:10px;
+    margin-top:20px;
+    overflow:hidden;
+  }
+  .section-head{
+    background:var(--navy);
+    color:#fff;
+    padding:12px 16px;
+    font-size:14px;
+    font-weight:700;
+    letter-spacing:.02em;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .section-head span.tag{
+    background:rgba(255,255,255,.12);
+    font-size:10.5px;
+    padding:3px 8px;
+    border-radius:20px;
+    font-weight:600;
+    letter-spacing:.04em;
+  }
+  .section-body{padding:18px 16px 20px;}
+
+  label{
+    display:block;
+    font-size:12.5px;
+    font-weight:600;
+    color:var(--navy);
+    margin-bottom:6px;
+    letter-spacing:.01em;
+  }
+  .field{margin-bottom:16px;}
+  .input-wrap{
+    display:flex;
+    align-items:center;
+    border:1.5px solid var(--line);
+    border-radius:8px;
+    background:#fbfaf7;
+    transition:border-color .15s;
+  }
+  .input-wrap:focus-within{border-color:var(--gold);}
+  .input-wrap .prefix{
+    padding:0 10px;
+    color:var(--muted);
+    font-size:14px;
+    font-weight:600;
+    border-right:1px solid var(--line);
+  }
+  .input-wrap input{
+    border:none;
+    background:transparent;
+    padding:11px 12px;
+    font-size:15.5px;
+    width:100%;
+    outline:none;
+    font-family:var(--font-body);
+    color:var(--ink);
+  }
+  .hint{font-size:11.5px; color:var(--muted); margin-top:5px;}
+
+  .bracket-readout{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:#fbf6ea;
+    border:1px dashed var(--gold);
+    border-radius:8px;
+    padding:10px 12px;
+    font-size:13px;
+    margin-top:2px;
+  }
+  .bracket-readout .rate{
+    font-weight:700;
+    color:var(--navy);
+    font-size:16px;
+  }
+
+  table.mini{
+    width:100%;
+    border-collapse:collapse;
+    font-size:12.5px;
+    margin-top:10px;
+  }
+  table.mini th, table.mini td{
+    padding:6px 8px;
+    border-bottom:1px solid var(--line);
+    text-align:right;
+  }
+  table.mini th:first-child, table.mini td:first-child{text-align:left;}
+  table.mini th{
+    color:var(--muted);
+    font-weight:600;
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+  }
+  table.mini tr.active td{
+    background:#fbf6ea;
+    font-weight:700;
+    color:var(--navy);
+  }
+
+  .result-line{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    padding:9px 0;
+    border-bottom:1px solid var(--line);
+    font-size:14px;
+  }
+  .result-line:last-child{border-bottom:none;}
+  .result-line .label{color:var(--muted);}
+  .result-line .value{font-weight:700; font-variant-numeric:tabular-nums;}
+  .result-line .value.pos{color:var(--good);}
+  .result-line .value.neg{color:var(--bad);}
+
+  .total-card{
+    background:linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+    color:#fff;
+    border-radius:10px;
+    padding:20px 18px;
+    margin-top:20px;
+    text-align:center;
+  }
+  .total-card .eyebrow{color:var(--gold-light);}
+  .total-card .amount{
+    font-family:var(--font-display);
+    font-size:34px;
+    font-weight:700;
+    margin-top:6px;
+    color:#fff;
+  }
+  .total-card .breakdown{
+    font-size:12px;
+    color:#c7cfe0;
+    margin-top:8px;
+  }
+
+  .note{
+    font-size:11.5px;
+    color:var(--muted);
+    line-height:1.5;
+    padding:12px 16px;
+    background:#fbfaf7;
+    border-top:1px solid var(--line);
+  }
+
+  footer{
+    text-align:center;
+    font-size:11px;
+    color:var(--muted);
+    margin-top:26px;
+    padding:0 20px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Aceros Turia de Colombia · Fuerza de ventas</div>
+  <h1>Calculadora de Bonificación</h1>
+  <div class="sub">Esquema de incentivos de la cuenta HomeCenter. Ingresa las toneladas del mes, la facturación asociada y el % de cobranza para ver la bonificación calculada.</div>
+</header>
+
+<main>
+
+  <section>
+    <div class="section-head">Volumen de acero <span class="tag">Paso 1</span></div>
+    <div class="section-body">
+
+      <div class="field">
+        <label for="tons">Toneladas vendidas en el mes</label>
+        <div class="input-wrap">
+          <input type="number" id="tons" placeholder="Ej. 250000" inputmode="decimal">
+          <span class="prefix">Tons</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="resultado">Facturación / recaudo de la cuenta ($)</label>
+        <div class="input-wrap">
+          <span class="prefix">$</span>
+          <input type="number" id="resultado" placeholder="Ej. 1977790940.85" inputmode="decimal">
+        </div>
+        <div class="hint">Este es el "Resultado" contra el cual se aplica el % del tramo alcanzado.</div>
+      </div>
+
+      <div class="bracket-readout">
+        <span>Tramo alcanzado: <strong id="bracketLabel">—</strong></span>
+        <span class="rate" id="bracketRate">0.00%</span>
+      </div>
+
+      <table class="mini" id="bracketTable">
+        <thead><tr><th>Tons</th><th>%</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">Booster de cobranza <span class="tag">Paso 2</span></div>
+    <div class="section-body">
+      <div class="field">
+        <label for="cobranza">% de cobranza del mes</label>
+        <div class="input-wrap">
+          <input type="number" id="cobranza" placeholder="Ej. 92" inputmode="decimal">
+          <span class="prefix">%</span>
+        </div>
+      </div>
+
+      <div class="bracket-readout">
+        <span>Booster aplicado: <strong id="boosterLabel">—</strong></span>
+        <span class="rate" id="boosterRate">0%</span>
+      </div>
+
+      <table class="mini" id="boosterTable">
+        <thead><tr><th>% Cobranza</th><th>Booster</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">Resumen del cálculo</div>
+    <div class="section-body">
+      <div class="result-line">
+        <span class="label">Subtotal (tramo % × facturación)</span>
+        <span class="value" id="subtotalOut">$ 0</span>
+      </div>
+      <div class="result-line">
+        <span class="label">Ajuste por booster de cobranza</span>
+        <span class="value" id="boosterAdjOut">0%</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="total-card">
+    <div class="eyebrow">Bonificación total</div>
+    <div class="amount" id="totalOut">$ 0</div>
+    <div class="breakdown" id="breakdownOut">Ingresa los datos para calcular</div>
+  </div>
+
+  <footer>Basado en el esquema entregado por la asesora de HomeCenter · Aceros Turia de Colombia</footer>
+
+</main>
+
+<script>
+  const brackets = [
+    {tons: 150000, rate: 0.0032},
+    {tons: 200000, rate: 0.0032},
+    {tons: 250000, rate: 0.0032},
+    {tons: 300000, rate: 0.0034},
+    {tons: 350000, rate: 0.0034},
+    {tons: 400000, rate: 0.0034},
+    {tons: 450000, rate: 0.0038},
+    {tons: 500000, rate: 0.0038},
+  ];
+
+  // Booster tiers per the "Porcentaje / Booster" reference table in the screenshot.
+  // Note: this table and the summarized "Boosters" section above it show slightly
+  // different logic (the summary only lists a flat rule for <90% and >90%).
+  // This calculator follows the granular reference table since it's more detailed —
+  // adjust the tiers below if the advisor confirms different values.
+  const boosterTiers = [
+    {min: 90, max: 100, label: "90% – 100%", adj: 0.10},
+    {min: 85, max: 89.999, label: "85% – 89%", adj: 0.00},
+    {min: 80, max: 84.999, label: "80% – 84%", adj: -0.10},
+    {min: 70, max: 79.999, label: "70% – 79%", adj: -0.20},
+    {min: 51, max: 69.999, label: "51% – 69%", adj: -0.50},
+    {min: 1,  max: 50.999, label: "1% – 50%",  adj: 0.00},
+  ];
+
+  const fmtMoney = n => '$ ' + n.toLocaleString('es-CO', {maximumFractionDigits: 2});
+  const fmtPct = n => (n*100).toLocaleString('es-CO', {maximumFractionDigits: 2}) + '%';
+
+  function renderBracketTable(activeIdx){
+    const tbody = document.querySelector('#bracketTable tbody');
+    tbody.innerHTML = brackets.map((b,i) =>
+      `<tr class="${i===activeIdx?'active':''}">
+        <td>${b.tons.toLocaleString('es-CO')}</td>
+        <td>${(b.rate*100).toFixed(2)}%</td>
+      </tr>`
+    ).join('');
+  }
+
+  function renderBoosterTable(activeIdx){
+    const tbody = document.querySelector('#boosterTable tbody');
+    tbody.innerHTML = boosterTiers.map((t,i) =>
+      `<tr class="${i===activeIdx?'active':''}">
+        <td>${t.label}</td>
+        <td>${t.adj>0?'+':''}${(t.adj*100).toFixed(0)}%</td>
+      </tr>`
+    ).join('');
+  }
+
+  function findBracketIndex(tons){
+    let idx = -1;
+    for(let i=0;i<brackets.length;i++){
+      if(tons >= brackets[i].tons) idx = i;
+    }
+    return idx;
+  }
+
+  function findBoosterIndex(pct){
+    return boosterTiers.findIndex(t => pct >= t.min && pct <= t.max);
+  }
+
+  function calculate(){
+    const tons = parseFloat(document.getElementById('tons').value) || 0;
+    const resultado = parseFloat(document.getElementById('resultado').value) || 0;
+    const cobranza = parseFloat(document.getElementById('cobranza').value) || 0;
+
+    const bIdx = findBracketIndex(tons);
+    const rate = bIdx >= 0 ? brackets[bIdx].rate : 0;
+    document.getElementById('bracketLabel').textContent = bIdx >= 0 ? brackets[bIdx].tons.toLocaleString('es-CO') + ' tons' : 'Sin tramo (mín. 150,000)';
+    document.getElementById('bracketRate').textContent = (rate*100).toFixed(2) + '%';
+    renderBracketTable(bIdx);
+
+    const subtotal = rate * resultado;
+    document.getElementById('subtotalOut').textContent = fmtMoney(subtotal);
+
+    const boIdx = findBoosterIndex(cobranza);
+    const adj = boIdx >= 0 ? boosterTiers[boIdx].adj : 0;
+    document.getElementById('boosterLabel').textContent = boIdx >= 0 ? boosterTiers[boIdx].label : '—';
+    document.getElementById('boosterRate').textContent = (adj>=0?'+':'') + (adj*100).toFixed(0) + '%';
+    renderBoosterTable(boIdx);
+
+    const adjEl = document.getElementById('boosterAdjOut');
+    adjEl.textContent = (adj>=0?'+':'') + (adj*100).toFixed(0) + '%';
+    adjEl.className = 'value ' + (adj > 0 ? 'pos' : (adj < 0 ? 'neg' : ''));
+
+    const total = subtotal * (1 + adj);
+    document.getElementById('totalOut').textContent = fmtMoney(total);
+    document.getElementById('breakdownOut').textContent =
+      `${fmtMoney(subtotal)} subtotal × (1 ${adj>=0?'+':''}${(adj*100).toFixed(0)}%) booster`;
+  }
+
+  ['tons','resultado','cobranza'].forEach(id =>
+    document.getElementById(id).addEventListener('input', calculate)
+  );
+
+  renderBracketTable(-1);
+  renderBoosterTable(-1);
+  calculate();
+</script>
+
+</body>
+</html>
